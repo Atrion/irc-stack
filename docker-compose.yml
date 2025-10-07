@@ -1,0 +1,38 @@
+services:
+  unrealircd:
+    image: ghcr.io/unrealircd/unrealircd:latest
+    container_name: unrealircd
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ./unrealircd/conf:/unrealircd/conf
+      - ./unrealircd/motd:/unrealircd/motd
+      - ./certs:/certs:ro
+      - unreal-data:/unrealircd/data
+    ports:
+      - "6697:6697"   # TLS
+      - "${ENABLE_PLAINTEXT:-false}" 
+      - "6667:6667"   # Plaintext (optional; consider disabling publicly)
+    depends_on:
+      - anope
+    networks:
+      - ircnet
+
+  anope:
+    image: ghcr.io/anope/anope:2.0
+    container_name: anope
+    restart: unless-stopped
+    volumes:
+      - ./anope/conf:/conf
+      - anope-data:/data
+    networks:
+      - ircnet
+
+volumes:
+  unreal-data:
+  anope-data:
+
+networks:
+  ircnet:
+    driver: bridge
